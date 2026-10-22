@@ -33,6 +33,14 @@ import { explainNiyoosThrownError } from './errors';
 /** Statuses neither LangChain's retry loop nor n8n's own handler ever retry. */
 const STATUS_NO_RETRY = [400, 401, 402, 403, 404, 405, 406, 407, 409];
 
+/**
+ * Niyoos codes that are final whatever their status says: a 429 that is not a
+ * throttle. A run Niyoos stopped for looping is refused again for up to 15
+ * minutes, so a retry only repeats the refusal — the message is rewritten at
+ * once and the retry loop ends (the contract marks it noRetry).
+ */
+const CODE_NO_RETRY = ['POLICY_RUN_LOOP_STOPPED'];
+
 export function statusOf(error: unknown): number | undefined {
 	if (!error || typeof error !== 'object') return undefined;
 	const e = error as { status?: unknown; response?: { status?: unknown }; httpCode?: unknown };
@@ -47,6 +55,8 @@ export function statusOf(error: unknown): number | undefined {
 export function willBeRetried(error: unknown): boolean {
 	const status = statusOf(error);
 	if (status !== undefined && STATUS_NO_RETRY.indexOf(status) !== -1) return false;
+	const code = explainNiyoosThrownError(error)?.code;
+	if (code !== undefined && CODE_NO_RETRY.indexOf(code) !== -1) return false;
 	const left = (error as { retriesLeft?: unknown } | null)?.retriesLeft;
 	return typeof left === 'number' && left > 0;
 }

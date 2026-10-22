@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- **Loop protection.** Niyoos can now stop a run in which an agent keeps repeating the
+  same step. When it does, the node says so plainly — Niyoos stopped this run, it is
+  refused for 15 minutes, and an admin can let it continue sooner from the Niyoos
+  dashboard — and does not retry it (`POLICY_RUN_LOOP_STOPPED`). Each n8n execution is
+  already its own run, so there is nothing to set up.
+- The kill-switch message is unchanged: it names no actor, so it stays true when
+  Niyoos's runaway detector, rather than a person, stopped the agent.
+
 ## 1.0.0
 
 Rebuilt on n8n's AI node SDK (`@n8n/ai-node-sdk`). **Requires n8n 2.16 or newer.**

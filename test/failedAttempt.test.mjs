@@ -65,6 +65,21 @@ test('a never-retried status is rewritten at once, whatever retriesLeft says', (
 	assert.equal(e?.message, NIYOOS_EXPLANATIONS.POLICY_AGENT_DISABLED);
 });
 
+test('a run Niyoos stopped for looping is final at once, even with retries left — a 429 that is not a throttle', () => {
+	assert.equal(contract.errorCodes.POLICY_RUN_LOOP_STOPPED.noRetry, true);
+	const err = apiError('POLICY_RUN_LOOP_STOPPED', { retriesLeft: 3 });
+	assert.equal(willBeRetried(err), false);
+	const e = thrownBy(err);
+	assert.equal(e?.message, NIYOOS_EXPLANATIONS.POLICY_RUN_LOOP_STOPPED);
+	for (const words of ['Niyoos stopped this run', '15 minutes', 'let it continue']) assert.ok(e.message.includes(words), words);
+});
+
+test('the kill-switch explanation names no actor, so it stays true when the runaway detector stopped the agent', () => {
+	for (const actor of [/\byou\b/i, /\badmin\b/i, /\bsomeone\b/i, /\bperson\b/i, /\bmanually\b/i]) {
+		assert.doesNotMatch(NIYOOS_EXPLANATIONS.POLICY_AGENT_DISABLED, actor);
+	}
+});
+
 test('an error that is not a Niyoos refusal gets n8n\'s own handling, untouched', () => {
 	const err = Object.assign(new Error('500 provider exploded'), { status: 500, error: { message: 'provider exploded' } });
 	const e = thrownBy(err);

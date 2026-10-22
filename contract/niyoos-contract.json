@@ -54,6 +54,10 @@
     "POLICY_COST_LIMIT_REACHED": {
       "status": 429
     },
+    "POLICY_RUN_LOOP_STOPPED": {
+      "status": 429,
+      "noRetry": true
+    },
     "PROVIDER_RATE_LIMITED": {
       "status": 429
     },

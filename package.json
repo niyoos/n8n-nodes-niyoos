@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-niyoos",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Govern the AI agents in your n8n workflows with Niyoos: a kill switch, spending limits and a tamper-evident audit log for every model call.",
 	"license": "MIT",
 	"homepage": "https://niyoos.com",
