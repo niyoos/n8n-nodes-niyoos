@@ -86,7 +86,7 @@ export const NIYOOS_EXPLANATIONS: Record<NiyoosErrorCode, string> = {
 		'This Niyoos agent is disabled (kill switch). Re-enable it in the Niyoos dashboard before running this workflow again.',
 
 	POLICY_COST_LIMIT_REACHED:
-		'This Niyoos agent has reached the spending limit set for it, so Niyoos stopped the request before any provider was called. Raise or reset that limit in the Niyoos dashboard — waiting will not clear it on its own.',
+		'This Niyoos agent has reached the spending limit set for it, so Niyoos stopped the request before any provider was called. A daily limit resets at the start of the next UTC day, and a monthly limit at the start of the next UTC month. Raise or remove the limit in the Niyoos dashboard to resume sooner (an organisation admin can).',
 
 	// Niyoos's loop detector stopped this n8n execution's run (2026-10-22).
 	POLICY_RUN_LOOP_STOPPED:

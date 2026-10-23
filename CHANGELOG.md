@@ -7,6 +7,8 @@
   refused for 15 minutes, and an admin can let it continue sooner from the Niyoos
   dashboard — and does not retry it (`POLICY_RUN_LOOP_STOPPED`). Each n8n execution is
   already its own run, so there is nothing to set up.
+- **The spending-limit message is now true.** It used to say waiting would not clear the limit; a daily limit
+  resets at the next UTC day and a monthly one at the next UTC month, and an admin can raise or remove it sooner.
 - The kill-switch message is unchanged: it names no actor, so it stays true when
   Niyoos's runaway detector, rather than a person, stopped the agent.
 

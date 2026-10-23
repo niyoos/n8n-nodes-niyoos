@@ -56,3 +56,11 @@ test('anything that is not a Niyoos refusal is left alone', () => {
 		assert.equal(explainNiyoosThrownError(e), null);
 	}
 });
+
+test('P-289: the cost-limit explanation is true — it resets at the UTC day or month boundary, and an admin can raise it', () => {
+	const text = NIYOOS_EXPLANATIONS.POLICY_COST_LIMIT_REACHED;
+	for (const words of ['reached the spending limit', 'next UTC day', 'next UTC month', 'Raise or remove the limit in the Niyoos dashboard', 'admin']) {
+		assert.ok(text.includes(words), words);
+	}
+	assert.doesNotMatch(text, /will not clear|waiting will not/i);
+});
