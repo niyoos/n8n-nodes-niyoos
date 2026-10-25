@@ -19,6 +19,27 @@ export const RUN_ID_HEADER = 'x-niyoos-run-id';
  */
 export const RUN_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 
+/**
+ * The workflow label (1.1.0, Niyoos's workflow stop, 2026-10-26). Niyoos's loop
+ * detector stops ONLY the looping workflow — never the whole agent — when every
+ * call names it: `n8n-<workflowId>`.
+ */
+export const WORKFLOW_ID_HEADER = 'x-niyoos-workflow-id';
+export const WORKFLOW_ID_PATTERN = /^[A-Za-z0-9_-]{5,64}$/;
+
+/**
+ * `n8n-<workflowId>`, or `null` (send no workflow header) when there is no
+ * workflow id or it would not fit the pattern. Niyoos treats a missing header
+ * as "no workflow", so null is always safe; a value that fails the pattern
+ * would be refused, so it is never sent.
+ */
+export function composeWorkflowId(workflowId: unknown): string | null {
+	const wf = typeof workflowId === 'string' || typeof workflowId === 'number' ? String(workflowId) : '';
+	if (wf.length === 0) return null;
+	const id = `n8n-${wf}`;
+	return WORKFLOW_ID_PATTERN.test(id) ? id : null;
+}
+
 /** The form used when the readable one cannot fit: `n8n-h-` + 16 hex digits. */
 const HASH_PREFIX = 'n8n-h-';
 

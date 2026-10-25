@@ -58,6 +58,10 @@
       "status": 429,
       "noRetry": true
     },
+    "POLICY_WORKFLOW_LOOP_STOPPED": {
+      "status": 403,
+      "noRetry": true
+    },
     "PROVIDER_RATE_LIMITED": {
       "status": 429
     },
@@ -77,5 +81,9 @@
     "stepHeader": "x-niyoos-step",
     "parentRunIdHeader": "x-niyoos-parent-run-id",
     "runIdPattern": "^[A-Za-z0-9_-]{8,64}$"
+  },
+  "workflowContext": {
+    "workflowIdHeader": "x-niyoos-workflow-id",
+    "workflowIdPattern": "^[A-Za-z0-9_-]{5,64}$"
   }
 }

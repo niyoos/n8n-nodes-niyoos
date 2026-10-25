@@ -86,3 +86,12 @@ test('an error that is not a Niyoos refusal gets n8n\'s own handling, untouched'
 	assert.ok(e instanceof NodeApiError);
 	assert.ok(!Object.values(NIYOOS_EXPLANATIONS).includes(e.message), 'a Niyoos explanation was invented for a non-Niyoos error');
 });
+
+test('a workflow Niyoos stopped for looping is final at once and says what was stopped', () => {
+	assert.equal(contract.errorCodes.POLICY_WORKFLOW_LOOP_STOPPED.noRetry, true);
+	const err = apiError('POLICY_WORKFLOW_LOOP_STOPPED', { retriesLeft: 3 });
+	assert.equal(willBeRetried(err), false);
+	const e = thrownBy(err);
+	assert.equal(e?.message, NIYOOS_EXPLANATIONS.POLICY_WORKFLOW_LOOP_STOPPED);
+	for (const words of ['Niyoos stopped this workflow', 'resumes it', 'other workflows']) assert.ok(e.message.includes(words), words);
+});

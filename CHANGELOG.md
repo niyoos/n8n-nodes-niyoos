@@ -2,6 +2,12 @@
 
 ## 1.1.0
 
+- **Stop only the looping workflow.** Every call now names its workflow
+  (`x-niyoos-workflow-id: n8n-<workflow id>`), so Niyoos's loop detector can stop
+  just that workflow — never the whole agent and never your other workflows. A
+  stopped workflow stays stopped until an admin resumes it in the Niyoos dashboard;
+  the node explains it and never retries it (`POLICY_WORKFLOW_LOOP_STOPPED`). Nothing
+  to set up.
 - **Loop protection.** Niyoos can now stop a run in which an agent keeps repeating the
   same step. When it does, the node says so plainly — Niyoos stopped this run, it is
   refused for 15 minutes, and an admin can let it continue sooner from the Niyoos

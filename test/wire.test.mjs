@@ -15,6 +15,8 @@ test('the header names, the client value and the run-id rule are the contract\'s
 	assert.equal(wire.CLIENT_VALUE, contract.clientHeader.value);
 	assert.equal(wire.RUN_ID_HEADER, contract.runContext.runIdHeader);
 	assert.equal(wire.RUN_ID_PATTERN.source, contract.runContext.runIdPattern);
+	assert.equal(wire.WORKFLOW_ID_HEADER, contract.workflowContext.workflowIdHeader);
+	assert.equal(wire.WORKFLOW_ID_PATTERN.source, contract.workflowContext.workflowIdPattern);
 });
 
 test('the credential stamps the same client value on n8n\'s own requests', () => {
@@ -68,4 +70,11 @@ test('the package declares no runtime dependencies (n8n verification rule)', () 
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 	assert.equal(pkg.dependencies, undefined);
 	assert.equal(pkg.n8n.aiNodeSdkVersion, 1);
+});
+
+test('the workflow label is n8n-<workflowId>, and never a value Niyoos would refuse', () => {
+	assert.equal(wire.composeWorkflowId('QYGcTv9Q12nsflWq'), 'n8n-QYGcTv9Q12nsflWq');
+	assert.equal(wire.composeWorkflowId(42), 'n8n-42');
+	for (const v of [undefined, null, '', 'has space', 'x'.repeat(70)]) assert.equal(wire.composeWorkflowId(v), null);
+	assert.match(wire.composeWorkflowId('QYGcTv9Q12nsflWq'), new RegExp(contract.workflowContext.workflowIdPattern));
 });

@@ -13,7 +13,7 @@ import {
 
 import { explainNiyoosThrownError } from '../shared/errors';
 import { makeNiyoosFailedAttemptHandler } from '../shared/failedAttempt';
-import { CLIENT_HEADER, CLIENT_VALUE, RUN_ID_HEADER, composeRunId } from '../shared/wire';
+import { CLIENT_HEADER, CLIENT_VALUE, RUN_ID_HEADER, composeRunId, WORKFLOW_ID_HEADER, composeWorkflowId } from '../shared/wire';
 
 type ModelOptions = {
 	maxTokens?: number;
@@ -197,6 +197,9 @@ export class NiyoosChatModel implements INodeType {
 		const headers: Record<string, string> = { [CLIENT_HEADER]: CLIENT_VALUE };
 		const runId = composeRunId(this.getWorkflow().id, this.getExecutionId());
 		if (runId !== null) headers[RUN_ID_HEADER] = runId;
+		// The workflow, so a loop stops only this workflow (1.1.0).
+		const workflowId = composeWorkflowId(this.getWorkflow().id);
+		if (workflowId !== null) headers[WORKFLOW_ID_HEADER] = workflowId;
 
 		return sdk.supplyModel(this, {
 			type: 'openai',

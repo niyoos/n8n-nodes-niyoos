@@ -39,7 +39,7 @@ const STATUS_NO_RETRY = [400, 401, 402, 403, 404, 405, 406, 407, 409];
  * minutes, so a retry only repeats the refusal — the message is rewritten at
  * once and the retry loop ends (the contract marks it noRetry).
  */
-const CODE_NO_RETRY = ['POLICY_RUN_LOOP_STOPPED'];
+const CODE_NO_RETRY = ['POLICY_RUN_LOOP_STOPPED', 'POLICY_WORKFLOW_LOOP_STOPPED'];
 
 export function statusOf(error: unknown): number | undefined {
 	if (!error || typeof error !== 'object') return undefined;
