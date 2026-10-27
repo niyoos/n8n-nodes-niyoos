@@ -16,13 +16,13 @@
 # failed child process, and a publish that silently produced no provenance would
 # otherwise look exactly like a good one.
 #
-# ─── ONE-TIME SETUP (by a maintainer, on npmjs.com) ────────────────────────────
-#   Trusted Publishing (recommended — no token stored anywhere):
-#     npmjs.com → package n8n-nodes-niyoos → Settings → Trusted Publisher →
-#     GitHub Actions: owner `niyoos`, repository `n8n-nodes-niyoos`,
-#     workflow `publish.yml`, environment blank.
-#   Fallback: an npm granular token scoped to this package, saved as the
-#   repository secret NPM_TOKEN.
+# ─── AUTHENTICATION: TRUSTED PUBLISHING ONLY (Niyoos P-358, 2026-10-27) ────────
+#   npmjs.com → package n8n-nodes-niyoos → Settings → Trusted Publisher →
+#   GitHub Actions: owner `niyoos`, repository `n8n-nodes-niyoos`, workflow
+#   `publish.yml`, environment blank. Set up by Varun on 2026-10-27 (status
+#   Valid). npm exchanges this job's OIDC token for a short-lived publish token,
+#   so NO long-lived token is read here: the NPM_TOKEN fallback was removed and
+#   the repository secret is to be deleted after the first trusted publish.
 #
 # ─── TO RELEASE ────────────────────────────────────────────────────────────────
 #   Set "version" in package.json, commit, then push a tag `v<version>`
@@ -45,6 +45,8 @@ jobs:
   publish:
     name: Publish to npm with provenance
     runs-on: ubuntu-latest
+    # The read-back below may wait up to 15 minutes (P-333); the rest takes ~3.
+    timeout-minutes: 30
     permissions:
       # Mints the OIDC token npm uses for trusted publishing and for signing
       # the provenance statement.
@@ -112,25 +114,34 @@ jobs:
       - name: Show exactly what will be published
         run: npm pack --dry-run
 
+      # Trusted publishing: no token in the environment. npm (>= 11.5.1, checked
+      # above) finds the OIDC credentials this job is allowed to mint
+      # (id-token: write) and signs the provenance statement with them.
       - name: Publish (n8n-node release — lint, build, npm publish with provenance)
-        run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm run release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        id: publish
+        run: npm run release
 
+      # Niyoos P-333 (2026-10-27): the registry took more than 2 minutes to
+      # serve 1.1.0 (run 40336780374 said "may take a few minutes"), so the old
+      # 12 x 10 s window failed a good publish. Now 60 x 15 s = 15 minutes.
       - name: Read the provenance attestation back from npm
+        id: readback
         run: |
-          for i in $(seq 1 12); do
+          for i in $(seq 1 60); do
             pt="$(npm view "n8n-nodes-niyoos@$VERSION" dist.attestations.provenance.predicateType 2>/dev/null || true)"
             if [ "$pt" = "https://slsa.dev/provenance/v1" ]; then
               echo "Published n8n-nodes-niyoos@$VERSION with provenance ($pt)."
               exit 0
             fi
-            echo "attempt $i: not visible yet (got: '${pt}')"; sleep 10
+            echo "attempt $i: not visible yet (got: '${pt}')"; sleep 15
           done
           echo "::error::n8n-nodes-niyoos@$VERSION has no provenance attestation on npm. Do NOT submit it for verification."
           exit 1
 
+      # Runs whenever the publish step itself succeeded, EVEN IF the read-back
+      # above failed or timed out (P-333: a slow registry skipped the scanner,
+      # the one check n8n's verification depends on). The job stays red when
+      # the read-back fails — this only stops that failure hiding the scan.
       - name: Run n8n's community-package scanner on what was published
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: bash scripts/scan-published.sh "n8n-nodes-niyoos@$VERSION"
