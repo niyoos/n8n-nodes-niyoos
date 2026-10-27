@@ -28,6 +28,7 @@ export type NiyoosErrorCode =
 	| 'CALLER_KEY_INVALID'
 	| 'CALLER_REQUEST_REJECTED'
 	| 'CALLER_ENDPOINT_MALFORMED'
+	| 'CALLER_ENDPOINT_NOT_SUPPORTED'
 	| 'CONFIG_PROVIDER_KEY_REJECTED'
 	| 'CONFIG_PROVIDER_KEY_MISSING'
 	| 'CONFIG_CREDENTIAL_DISABLED'
@@ -61,6 +62,9 @@ export const NIYOOS_EXPLANATIONS: Record<NiyoosErrorCode, string> = {
 
 	CALLER_ENDPOINT_MALFORMED:
 		'Niyoos refused the shape of this request\'s URL before it reached the provider: the proxy path must be spelled canonically — no doubled slashes, no percent-encoded separators, no "." or ".." segments. In n8n this almost always means the Base URL in the Niyoos credential carries a trailing slash or an extra path segment. Correct it to exactly https://api.niyoos.com/proxy/v1 (or your deployment\'s equivalent) and run the workflow again.',
+
+	CALLER_ENDPOINT_NOT_SUPPORTED:
+		'Niyoos refused this request before it reached the provider: the proxy forwards only calls it can meter against the agent\x27s cost limits (chat completions, completions and embeddings). Point the node at a supported endpoint and run the workflow again.',
 
 	CONFIG_PROVIDER_KEY_REJECTED:
 		'The upstream provider rejected the provider key configured for this Niyoos agent. Replace that key in the Niyoos dashboard — retrying will not help, and your Niyoos agent key itself is valid.',
