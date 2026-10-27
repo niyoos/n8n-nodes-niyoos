@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1
+
+- **Run-stop message corrected.** A stopped run is refused for the time set on this agent
+  (it is set per agent in Niyoos, not a fixed 15 minutes), then it may continue
+  (`POLICY_RUN_LOOP_STOPPED`).
+- **Unsupported endpoints are explained.** Niyoos now refuses calls to endpoints it
+  cannot meter (`CALLER_ENDPOINT_NOT_SUPPORTED`); the node says which endpoints are
+  supported and does not retry.
+- **Release hardening.** Published only from a version tag on `main`, through npm
+  trusted publishing with provenance (no stored token); the publish workflow's
+  actions are pinned to commit SHAs.
+
 ## 1.1.0
 
 - **Stop only the looping workflow.** Every call now names its workflow
