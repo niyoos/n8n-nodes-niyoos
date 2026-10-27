@@ -71,7 +71,7 @@ test('a run Niyoos stopped for looping is final at once, even with retries left 
 	assert.equal(willBeRetried(err), false);
 	const e = thrownBy(err);
 	assert.equal(e?.message, NIYOOS_EXPLANATIONS.POLICY_RUN_LOOP_STOPPED);
-	for (const words of ['Niyoos stopped this run', '15 minutes', 'let it continue']) assert.ok(e.message.includes(words), words);
+	for (const words of ['Niyoos stopped this run', 'refused for the time set on this agent', 'let it continue']) assert.ok(e.message.includes(words), words);
 });
 
 test('the kill-switch explanation names no actor, so it stays true when the runaway detector stopped the agent', () => {

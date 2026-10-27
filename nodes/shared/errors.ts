@@ -95,7 +95,7 @@ export const NIYOOS_EXPLANATIONS: Record<NiyoosErrorCode, string> = {
 
 	// Niyoos's loop detector stopped this n8n execution's run (2026-10-22).
 	POLICY_RUN_LOOP_STOPPED:
-		"Niyoos stopped this run because the same step kept repeating and reached this agent's loop limit. Calls in this n8n execution are refused for 15 minutes, then it may continue. Open the run in the Niyoos dashboard to see the repeating step; an admin can let it continue sooner from there. Other executions of this workflow are not affected.",
+		"Niyoos stopped this run because the same step kept repeating and reached this agent's loop limit. This run's calls are refused for the time set on this agent, then it may continue. Open the run in the Niyoos dashboard to see the repeating step; an admin can let it continue sooner from there. Other executions of this workflow are not affected.",
 
 	// Niyoos's loop detector stopped this n8n WORKFLOW (2026-10-26). No timer.
 	POLICY_WORKFLOW_LOOP_STOPPED:
