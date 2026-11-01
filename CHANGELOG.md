@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2
+
+- **Guarded where the chat model is filed.** A test now fails if the Niyoos Chat Model ever stops
+  declaring itself an AI → Language Models → Chat Models node with a language-model output — what
+  puts it in an AI Agent's "Chat Model" list. (Its separate codex file keeps the "Development"
+  category: n8n allows only its fixed list of categories there, and "AI" is not one of them.)
+- **README:** how to find the model from an AI Agent (the **+** under Chat Model), and that n8n
+  Cloud needs the package installed from the node panel first.
+- Everything in 1.1.0 and 1.1.1 (workflow-only loop stops, clearer stop and endpoint messages,
+  provenance-only publishing), for the n8n verification this version is submitted to.
+
 ## 1.1.1
 
 - **Run-stop message corrected.** A stopped run is refused for the time set on this agent

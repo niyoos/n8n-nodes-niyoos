@@ -42,7 +42,9 @@ provider's models. To use another provider, create another agent and another cre
 ## Usage
 
 1. Add an **AI Agent** (or any node with a Chat Model input).
-2. Connect a **Niyoos Chat Model** to its Chat Model input.
+2. Click the **+** under the agent's **Chat Model** input and search for **Niyoos**, then pick
+   **Niyoos Chat Model**. On n8n Cloud, install the Niyoos package from the node panel first
+   (press **N**, search "Niyoos", **Install**).
 3. Choose your **Niyoos API** credential and a model, then run the workflow.
 
 ## Runs
