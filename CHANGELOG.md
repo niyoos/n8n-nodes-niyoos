@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3
+
+- **Preserved Gemini 3.x `thought_signature` across tool calls.** Tool-call turns now cache and re-inject `extra_content` (`thought_signature`) across both non-streaming JSON and streaming SSE turns, including `bindTools()` clones, so Gemini 3.x agents no longer fail on Turn 2.
+- **Filtered retired and non-chat models.** `getModels()` hides retired Gemini families (`1.x`, `2.0`, `2.5-flash*`, `gemini-pro`) and non-chat endpoints (TTS, image, video, live, audio, embeddings).
+- **Timeout, reasoning effort, streaming, and Gemma thought stripping.** Enforced the 60s default timeout when `Timeout` is unset, and added **Reasoning Effort**, **Streaming**, and **Strip Thought Blocks** (default on, removing `<thought>...</thought>` from Gemma output) options on **Niyoos Chat Model**.
+
 ## 1.1.2
 
 - **Guarded where the chat model is filed.** A test now fails if the Niyoos Chat Model ever stops

@@ -13,11 +13,17 @@ import {
 
 import { explainNiyoosThrownError } from '../shared/errors';
 import { makeNiyoosFailedAttemptHandler } from '../shared/failedAttempt';
+import { isUsableChatModelId, wrapOpenAiModelForGemini } from '../shared/gemini';
 import { CLIENT_HEADER, CLIENT_VALUE, RUN_ID_HEADER, composeRunId, WORKFLOW_ID_HEADER, composeWorkflowId } from '../shared/wire';
+
+type ReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high';
 
 type ModelOptions = {
 	maxTokens?: number;
 	maxRetries?: number;
+	reasoningEffort?: ReasoningEffort | '';
+	streaming?: boolean;
+	stripThoughts?: boolean;
 	temperature?: number;
 	timeout?: number;
 	topP?: number;
@@ -112,6 +118,22 @@ export class NiyoosChatModel implements INodeType {
 						typeOptions: { minValue: 0 },
 					},
 					{
+						displayName: 'Reasoning Effort',
+						name: 'reasoningEffort',
+						type: 'options',
+						options: [
+							{ name: 'High', value: 'high' },
+							{ name: 'Low', value: 'low' },
+							{ name: 'Medium', value: 'medium' },
+							{ name: 'Minimal', value: 'minimal' },
+							{ name: 'None', value: 'none' },
+							{ name: 'Provider Default', value: '' },
+						],
+						default: '',
+						description:
+							'Controls how much internal reasoning a thinking model (such as Gemini 3.x) performs before replying. Lower settings reduce latency.',
+					},
+					{
 						displayName: 'Sampling Temperature',
 						name: 'temperature',
 						type: 'number',
@@ -119,6 +141,22 @@ export class NiyoosChatModel implements INodeType {
 						description:
 							'Controls randomness: lowering results in less random completions. As the temperature approaches zero, the model becomes deterministic and repetitive.',
 						typeOptions: { minValue: 0, maxValue: 2, numberPrecision: 2 },
+					},
+					{
+						displayName: 'Streaming',
+						name: 'streaming',
+						type: 'boolean',
+						default: false,
+						description:
+							'Whether to stream responses incrementally instead of waiting for the full completion (helps avoid timeouts on slow thinking models)',
+					},
+					{
+						displayName: 'Strip Reasoning Tags',
+						name: 'stripThoughts',
+						type: 'boolean',
+						default: true,
+						description:
+							'Whether to strip inline &lt;thought&gt;...&lt;/thought&gt; blocks (such as from Gemma models) from the final message content',
 					},
 					{
 						displayName: 'Timeout (Ms)',
@@ -171,7 +209,7 @@ export class NiyoosChatModel implements INodeType {
 				const models = Array.isArray(response?.data) ? response.data : [];
 				return models
 					.map((m) => m?.id)
-					.filter((id): id is string => typeof id === 'string' && id.length > 0)
+					.filter((id): id is string => typeof id === 'string' && isUsableChatModelId(id))
 					.map((id) => ({ name: id, value: id }))
 					.sort((a, b) => a.name.localeCompare(b.name));
 			},
@@ -201,7 +239,7 @@ export class NiyoosChatModel implements INodeType {
 		const workflowId = composeWorkflowId(this.getWorkflow().id);
 		if (workflowId !== null) headers[WORKFLOW_ID_HEADER] = workflowId;
 
-		return sdk.supplyModel(this, {
+		const supplied = sdk.supplyModel(this, {
 			type: 'openai',
 			baseUrl: String(credentials.baseUrl ?? '').replace(/\/+$/, ''),
 			apiKey: credentials.agentApiKey as string,
@@ -213,9 +251,15 @@ export class NiyoosChatModel implements INodeType {
 			topP: options.topP,
 			// -1 means "unset": the model's own default applies.
 			maxTokens: options.maxTokens === undefined || options.maxTokens === -1 ? undefined : options.maxTokens,
-			timeout: options.timeout,
+			timeout: options.timeout ?? 60000,
 			maxRetries: options.maxRetries ?? 2,
+			...(options.streaming !== undefined ? { streaming: options.streaming } : {}),
+			...(options.reasoningEffort ? { reasoning: { effort: options.reasoningEffort } } : {}),
 			onFailedAttempt: makeNiyoosFailedAttemptHandler(() => this.getNode()),
 		});
+		wrapOpenAiModelForGemini(supplied.response, {
+			stripThoughts: options.stripThoughts ?? true,
+		});
+		return supplied;
 	}
 }
